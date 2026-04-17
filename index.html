@@ -1,1 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>유메이커 떡상 분석기 (V14 - OFFICIAL PRO)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #06080e; color: #f1f5f9; overflow-x: hidden; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #0f111a; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+        .security-banner { background: linear-gradient(90deg, #1a0505, #111622); border-bottom: 2px solid #ef4444; }
+        .pledge-box { background: #0c0e14; border: 1px solid #1e293b; color: #64748b; font-size: 11px; line-height: 1.6; }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; opacity: 0; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .btn-action { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 900; font-size: 11px; white-space: nowrap; }
+    </style>
+</head>
+<body class="custom-scrollbar">
 
+    <!-- [최상단] 저작권 및 보안 공지 섹션 -->
+    <div class="security-banner p-4 sticky top-0 z-[100] shadow-2xl">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="text-red-500 animate-bounce"><i data-lucide="shield-alert" class="w-6 h-6"></i></div>
+                <div>
+                    <h1 class="text-white font-black text-xs uppercase tracking-widest">
+                        Copyright ⓒ YOUMAKER (유메이커). All Rights Reserved.
+                    </h1>
+                    <p class="text-slate-500 text-[10px] font-bold">본 프로그램은 저작권법의 보호를 받습니다. 무단 제배포 및 상업적 이용 시 법적 처벌을 면할 수 없습니다.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="px-4 py-2 bg-red-600/10 text-red-500 border border-red-500/30 rounded-lg text-[10px] font-black flex items-center gap-2 select-text">
+                    <i data-lucide="megaphone" class="w-3 h-3"></i> 불법공유신고센터 제보하기 : moneytherapysc@gmail.com
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="app" class="max-w-7xl mx-auto p-4 md:p-8 space-y-8 pb-32">
+        
+        <!-- [보안 서약서 섹션] -->
+        <div class="bg-[#111622] rounded-[30px] border border-slate-800 p-6 shadow-xl animate-fade-in">
+            <div class="flex items-center gap-3 mb-4">
+                <i data-lucide="file-check" class="w-5 h-5 text-indigo-400"></i>
+                <h3 class="text-white font-black text-sm uppercase italic">유메이커(youmaker) 보안 서약서</h3>
+            </div>
+            <div class="pledge-box p-5 rounded-2xl h-32 overflow-y-auto custom-scrollbar italic font-bold">
+                1. 본 프로그램의 모든 기획 로직, 수집 알고리즘 및 디자인 저작권은 <span class="text-white font-black">youmaker (유메이커)</span>에게 있습니다.<br>
+                2. 본 프로그램은 제작자가 공식적으로 승인한 사용자에게만 사용 권한이 부여되며, 타인에게 무단으로 양도하거나 배포할 수 없습니다.<br>
+                3. 온라인 커뮤니티, 단톡방, SNS 등 불특정 다수에게 파일 또는 링크를 공개하는 행위는 민형사상 소송의 근거가 됩니다.<br>
+                4. 프로그램 소스 코드의 역설계, 변조, 재조립(Reverse Engineering) 행위는 저작권 침해로 간주됩니다.<br>
+                5. 라이선스 위반 및 불법 공유 행위 발견 시 즉각적인 라이선스 영구 박탈 및 법적 대응 절차를 진행합니다.
+            </div>
+            <p class="text-[10px] text-slate-500 mt-3 text-right">※ 본 프로그램을 실행하는 시점부터 위 서약 내용에 전면 동의한 것으로 간주합니다.</p>
+        </div>
+
+        <!-- API KEY SECTION (발급 링크 업데이트 완료) -->
+        <div class="bg-[#161b29] border border-slate-800 p-6 rounded-[35px] shadow-2xl flex flex-col xl:flex-row items-center gap-6">
+            <div class="flex items-center gap-4 shrink-0">
+                <div id="keyStatusIcon" class="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center transition-all">
+                    <i data-lucide="lock" class="w-6 h-6 text-slate-500"></i>
+                </div>
+                <div class="flex flex-col">
+                    <h1 class="text-white font-black text-base italic tracking-tighter">유튜브 API 키 입력</h1>
+                    <span id="statusBadge" class="text-[9px] px-2 py-0.5 rounded-full bg-red-500/10 text-red-500 border border-red-500/20 uppercase w-fit font-black mt-1">Status: Locked</span>
+                </div>
+            </div>
+            
+            <div class="flex-1 w-full flex flex-col md:flex-row items-center gap-3">
+                <input type="password" id="apiKey" placeholder="본인의 YouTube Data API 키를 입력해 주세요..." 
+                    class="w-full bg-[#05070a] border border-slate-700 rounded-2xl px-6 py-3.5 text-sm text-white focus:border-red-600 outline-none placeholder:text-slate-800 font-bold">
+                
+                <div class="flex items-center gap-2 shrink-0 h-[52px]">
+                    <button onclick="saveApiKey()" class="btn-action bg-red-600 hover:bg-red-500 text-white border border-red-400/20 h-full px-6 rounded-2xl active:scale-95 shadow-lg shadow-red-600/10">
+                        <i data-lucide="save" class="w-4 h-4"></i> 저장
+                    </button>
+                    <button onclick="clearApiKey()" class="btn-action bg-slate-800 hover:bg-red-900/40 text-slate-400 hover:text-red-500 border border-slate-700 h-full px-6 rounded-2xl active:scale-95 transition-all">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i> 삭제
+                    </button>
+                    <!-- 유튜브 API 키 발급 가이드 (노션 링크 반영) -->
+                    <a href="https://spurious-chocolate-dbb.notion.site/2b80b6e474e2804a830bc8f1293d66b3?source=copy_link" target="_blank" class="btn-action bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400/20 h-full px-5 rounded-2xl active:scale-95 shadow-lg shadow-indigo-600/10 transition-all">
+                        <i data-lucide="external-link" class="w-4 h-4"></i> 유튜브 API 키 발급
+                    </a>
+                </div>
+            </div>
+            
+            <div class="xl:border-l xl:border-slate-800 xl:pl-6 shrink-0 h-[52px] flex items-center">
+                <button onclick="exportCSV()" class="btn-action bg-slate-100 hover:bg-white text-black h-full px-5 rounded-2xl active:scale-95 transition-all" title="엑셀 다운로드">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SEARCH AREA -->
+        <div class="bg-gradient-to-br from-[#1a0505] to-[#0c0e14] border border-red-900/30 p-10 rounded-[45px] shadow-2xl space-y-8 relative overflow-hidden">
+            <div class="flex items-center gap-6 relative z-10">
+                <div class="w-14 h-14 rounded-2xl bg-red-600 flex items-center justify-center shrink-0 shadow-xl border border-red-400/20"><i data-lucide="bar-chart-big" class="w-8 h-8 text-white"></i></div>
+                <div>
+                    <h2 class="text-3xl font-black text-white tracking-tighter uppercase">유메이커 떡상 분석기 <span class="text-[10px] bg-red-500 text-white px-2 py-0.5 rounded italic ml-2 tracking-[0.2em] font-black">OFFICIAL PRO</span></h2>
+                    <p class="text-slate-500 font-bold text-sm">youmaker (유메이커) 기술팀에서 제공하는 실시간 떡상 지수 분석 엔진입니다.</p>
+                </div>
+            </div>
+
+            <div class="bg-[#111622]/95 p-6 rounded-[35px] border border-slate-800/80 space-y-6">
+                <!-- Search Box -->
+                <div class="relative flex items-center bg-[#05070a] border-2 border-slate-700 rounded-[28px] p-1.5 focus-within:border-red-600 transition-all shadow-inner">
+                    <input type="text" id="searchInput" placeholder="분석할 키워드를 입력하세요..." class="flex-1 px-8 py-4 bg-transparent text-white outline-none font-bold text-2xl placeholder:text-slate-900">
+                    <button onclick="startAnalysis()" id="searchBtn" class="bg-red-600 hover:bg-red-700 text-white px-10 h-14 rounded-[22px] shadow-xl font-black text-lg active:scale-95">분석 가동</button>
+                </div>
+
+                <!-- Filters -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="space-y-1.5">
+                        <p class="text-[8px] font-black text-slate-500 uppercase tracking-widest ml-1">정렬</p>
+                        <select id="apiOrder" class="w-full bg-[#05070a] text-slate-400 border border-slate-800 rounded-xl px-3 py-2.5 text-xs font-bold focus:border-red-600 cursor-pointer">
+                            <option value="relevance">관련성 중심</option>
+                            <option value="viewCount">조회수 높은순</option>
+                            <option value="date">최신순</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1.5">
+                        <p class="text-[8px] font-black text-red-500 uppercase tracking-widest ml-1">유형</p>
+                        <select id="apiDuration" class="w-full bg-[#05070a] text-red-400 border border-red-500/20 rounded-xl px-3 py-2.5 text-xs font-bold focus:border-red-600 cursor-pointer">
+                            <option value="any">전체 영상</option>
+                            <option value="short">숏폼 전용</option>
+                            <option value="long">롱폼 (20분이상)</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1.5">
+                        <p class="text-[8px] font-black text-slate-500 uppercase tracking-widest ml-1">수집 한도</p>
+                        <div class="flex bg-[#05070a] p-1 rounded-xl border border-slate-800 h-[38px]">
+                            <button onclick="setLimit(60)" id="btnLimit60" class="limit-btn flex-1 text-[9px] font-black rounded-lg transition-all bg-red-600 text-white shadow-lg">60</button>
+                            <button onclick="setLimit(120)" id="btnLimit120" class="limit-btn flex-1 text-[9px] font-black rounded-lg transition-all text-slate-600">120</button>
+                            <button onclick="setLimit(240)" id="btnLimit240" class="limit-btn flex-1 text-[9px] font-black rounded-lg transition-all text-slate-600">240</button>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <p class="text-[8px] font-black text-slate-500 uppercase tracking-widest ml-1">기간</p>
+                        <select id="apiPeriod" class="w-full bg-[#05070a] text-slate-400 border border-slate-800 rounded-xl px-3 py-2.5 text-xs font-bold focus:border-red-600 cursor-pointer">
+                            <option value="all">전체 기간</option>
+                            <option value="week">지난 7일</option>
+                            <option value="month">지난 30일</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="text-right"><p class="text-[8px] font-black text-slate-700 italic">SECURED ENGINE BY YOUMAKER TEAM</p></div>
+        </div>
+
+        <!-- Loader -->
+        <div id="loader" class="hidden py-40 text-center animate-pulse">
+            <i data-lucide="shield-check" class="w-16 h-16 text-emerald-500 mx-auto mb-8"></i>
+            <h3 id="loaderText" class="text-3xl font-black text-white italic uppercase tracking-tighter">YOUMAKER SECURITY VERIFIED...</h3>
+        </div>
+
+        <!-- RESULTS GRID -->
+        <div id="results" class="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-20"></div>
+    </div>
+
+    <!-- [푸터] -->
+    <div class="text-center py-20 border-t border-slate-900 mx-10">
+        <p class="text-slate-700 text-[10px] font-black uppercase tracking-[0.5em]">Copyright ⓒ YOUMAKER (유메이커). All Rights Reserved.</p>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'youmaker_official_v14_key';
+        let currentLimit = 60;
+        let lastAnalyzedData = [];
+
+        window.onload = () => { updateUIStatus(); lucide.createIcons(); };
+
+        function setLimit(n) {
+            currentLimit = n;
+            document.querySelectorAll('.limit-btn').forEach(b => b.className = "limit-btn flex-1 text-[9px] font-black rounded-lg transition-all text-slate-600");
+            document.getElementById(`btnLimit${n}`).className = "limit-btn flex-1 text-[9px] font-black rounded-lg transition-all bg-red-600 text-white shadow-lg";
+        }
+
+        async function startAnalysis() {
+            const apiKey = localStorage.getItem(STORAGE_KEY);
+            if (!apiKey) return alert('API Key 정보가 없습니다. 상단에서 인증 정보를 먼저 입력해 주세요.');
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) return alert('분석할 주제를 입력해 주세요.');
+
+            const loader = document.getElementById('loader');
+            const resultsDiv = document.getElementById('results');
+            const btn = document.getElementById('searchBtn');
+            const loaderText = document.getElementById('loaderText');
+
+            loader.classList.remove('hidden');
+            resultsDiv.innerHTML = '';
+            btn.disabled = true;
+
+            const order = document.getElementById('apiOrder').value;
+            const period = document.getElementById('apiPeriod').value;
+            const duration = document.getElementById('apiDuration').value;
+            let allItems = [];
+            let nextPageToken = '';
+
+            try {
+                while (allItems.length < currentLimit) {
+                    loaderText.innerText = `Data Scrubbing... (${allItems.length}/${currentLimit})`;
+                    const periodDate = period !== 'all' ? `&publishedAfter=${new Date(Date.now() - (period === 'week' ? 7 : 30) * 24 * 60 * 60 * 1000).toISOString()}` : '';
+                    const durParam = duration !== 'any' ? `&videoDuration=${duration}` : '';
+                    const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=50&q=${encodeURIComponent(query)}&type=video&regionCode=KR&order=${order}${periodDate}${durParam}${nextPageToken ? `&pageToken=${nextPageToken}` : ''}&key=${apiKey}`;
+                    
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    if (data.error) throw new Error(data.error.message);
+                    
+                    const items = data.items || [];
+                    if (items.length === 0) break;
+                    
+                    allItems = [...allItems, ...items];
+                    nextPageToken = data.nextPageToken;
+                    if (!nextPageToken) break;
+                }
+
+                const batch = allItems.slice(0, currentLimit);
+                const vMap = new Map();
+                const cMap = new Map();
+
+                for (let i = 0; i < batch.length; i += 50) {
+                    const chunk = batch.slice(i, i + 50);
+                    const vIds = chunk.map(v => v.id.videoId).join(',');
+                    const cIds = [...new Set(chunk.map(v => v.snippet.channelId))].join(',');
+
+                    const [vR, cR] = await Promise.all([
+                        fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${vIds}&key=${apiKey}`).then(r => r.json()),
+                        fetch(`https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${cIds}&key=${apiKey}`).then(r => r.json())
+                    ]);
+
+                    (vR.items || []).forEach(v => vMap.set(v.id, v.statistics));
+                    (cR.items || []).forEach(c => cMap.set(c.id, c.statistics));
+                }
+
+                lastAnalyzedData = batch.map(item => {
+                    const vid = item.id.videoId;
+                    const vStat = vMap.get(vid) || { viewCount: "0", likeCount: "0", commentCount: "0" };
+                    const cStat = cMap.get(item.snippet.channelId) || { subscriberCount: "0" };
+                    const views = parseInt(vStat.viewCount);
+                    const subs = parseInt(cStat.subscriberCount);
+                    const mult = subs > 100 ? (views / subs) : 0;
+
+                    let status = { label: 'NORMAL', class: 'bg-slate-700' };
+                    if (mult >= 20) status = { label: '💎 JACKPOT', class: 'bg-indigo-600 shadow-indigo-500/50 shadow-lg border border-white/20' };
+                    else if (mult >= 10) status = { label: '🔥 EXPLOSIVE', class: 'bg-red-600 shadow-red-600/50 shadow-lg' };
+                    else if (mult >= 5) status = { label: '🚀 VIRAL', class: 'bg-orange-600 shadow-orange-500/50 shadow-md' };
+                    else if (mult >= 1.5) status = { label: '📈 ABOVE AVG', class: 'bg-emerald-600 border border-white/10' };
+
+                    return {
+                        id: vid, title: item.snippet.title, channel: item.snippet.channelTitle,
+                        thumb: item.snippet.thumbnails.high.url,
+                        views, subs, mult, status, 
+                        likes: parseInt(vStat.likeCount || '0'), 
+                        comments: parseInt(vStat.commentCount || '0'),
+                        date: new Date(item.snippet.publishedAt).toLocaleDateString()
+                    };
+                }).sort((a,b) => b.mult - a.mult);
+
+                renderResults(lastAnalyzedData, resultsDiv);
+            } catch (err) { alert('ANALYSIS FAILED: ' + err.message); }
+            finally { loader.classList.add('hidden'); btn.disabled = false; lucide.createIcons(); }
+        }
+
+        function renderResults(data, container) {
+            data.forEach((v, idx) => {
+                const card = document.createElement('div');
+                card.className = `bg-[#111622] rounded-[35px] p-6 border ${v.mult >= 10 ? 'border-red-600/50 shadow-red-600/10' : 'border-slate-800'} hover:border-red-500 transition-all shadow-2xl animate-fade-in flex flex-col sm:flex-row gap-6 relative group overflow-hidden`;
+                card.style.animationDelay = `${idx * 40}ms`;
+                card.innerHTML = `
+                    <div class="relative w-full sm:w-44 aspect-video rounded-2xl overflow-hidden shrink-0 border border-slate-950 group-hover:border-red-500 transition-all">
+                        <img src="${v.thumb}" class="w-full h-full object-cover">
+                        <div class="absolute top-2 left-2 px-2 py-0.5 rounded text-[8px] font-black text-white ${v.status.class} tracking-tighter shadow-md">
+                            ${v.status.label}
+                        </div>
+                    </div>
+                    <div class="flex-1 min-w-0 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-white font-black text-sm md:text-base leading-tight line-clamp-2 mb-3 group-hover:text-red-400 italic">${v.title}</h3>
+                            <div class="flex flex-col gap-1.5 px-1">
+                                <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest">By @${v.channel}</p>
+                                <div class="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[10px] font-bold text-slate-400">
+                                    <span class="flex items-center gap-1.5 bg-slate-900/40 px-2 py-0.5 rounded-full"><i data-lucide="users" class="w-3 h-3 text-slate-600"></i> ${v.subs.toLocaleString()}</span>
+                                    <span class="flex items-center gap-1.5 bg-slate-900/40 px-2 py-0.5 rounded-full"><i data-lucide="eye" class="w-3 h-3 text-red-500"></i> ${v.views.toLocaleString()}</span>
+                                    <span class="flex items-center gap-1.5 bg-slate-900/40 px-2 py-0.5 rounded-full"><i data-lucide="thumbs-up" class="w-3 h-3 text-indigo-500"></i> ${v.likes.toLocaleString()}</span>
+                                    <span class="flex items-center gap-1.5 bg-slate-900/40 px-2 py-0.5 rounded-full"><i data-lucide="message-square" class="w-3 h-3 text-emerald-500"></i> ${v.comments.toLocaleString()}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center justify-between border-t border-slate-800 pt-3">
+                             <div class="flex flex-col">
+                                <span class="text-[7px] font-black text-red-600 uppercase tracking-[0.3em] font-black mb-1">Viral Power Index</span>
+                                <p class="text-3xl font-black italic tracking-tighter text-white drop-shadow-lg">x${v.mult.toFixed(1)}</p>
+                             </div>
+                             <div class="flex flex-col items-end gap-1.5">
+                                <span class="text-[8px] text-slate-700 italic font-black uppercase tracking-widest leading-none">${v.date} SYNC</span>
+                                <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" class="px-5 py-2.5 bg-red-600 text-white text-[10px] font-black rounded-xl hover:bg-white hover:text-black shadow-lg shadow-red-600/20 transition-all flex items-center gap-1.5"><i data-lucide="youtube" class="w-3 h-3"></i> SOURCE VIEW</a>
+                             </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function updateUIStatus() {
+            const savedKey = localStorage.getItem(STORAGE_KEY);
+            const statusBadge = document.getElementById('statusBadge');
+            const keyStatusIcon = document.getElementById('keyStatusIcon');
+            const input = document.getElementById('apiKey');
+            if (savedKey) {
+                statusBadge.innerText = 'Authenticated'; statusBadge.className = "text-[8px] px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 uppercase font-black";
+                keyStatusIcon.className = "w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 transition-all";
+                keyStatusIcon.innerHTML = `<i data-lucide="shield-check" class="w-6 h-6 text-white"></i>`;
+                input.value = savedKey;
+            } else {
+                statusBadge.innerText = 'System Locked'; statusBadge.className = "text-[8px] px-1.5 py-0.5 rounded-full bg-red-500/10 text-red-500 border border-red-500/20 uppercase font-black";
+                keyStatusIcon.className = "w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center transition-all opacity-50";
+                keyStatusIcon.innerHTML = `<i data-lucide="lock" class="w-6 h-6 text-slate-500"></i>`;
+                input.value = '';
+            }
+            lucide.createIcons();
+        }
+        function saveApiKey() { 
+            const val = document.getElementById('apiKey').value.trim();
+            if (!val) return alert('API Key 정보를 입력해 주세요.');
+            localStorage.setItem(STORAGE_KEY, val); updateUIStatus(); 
+            alert('인증 정보가 저장되었습니다.'); 
+        }
+        function clearApiKey() { if(confirm('인증 정보를 삭제하시겠습니까?')){ localStorage.removeItem(STORAGE_KEY); updateUIStatus(); } }
+        function exportCSV() {
+            if (lastAnalyzedData.length === 0) return alert('분석 완료된 레포트가 존재하지 않습니다.');
+            let csv = "data:text/csv;charset=utf-8,\uFEFF" + "Rank,Video Title,Channel,Subscribers,Total Views,Likes,Comments,Viral Multiplier,Analysis Status\n";
+            lastAnalyzedData.forEach((r, i) => csv += `${i+1},"${r.title.replace(/"/g, '""')}",${r.channel},${r.subs},${r.views},${r.likes},${r.comments},${r.mult.toFixed(1)},${r.status.label}\n`);
+            const link = document.createElement("a"); link.href = encodeURI(csv); link.download = `YOUMAKER_Report_${new Date().getTime()}.csv`; link.click();
+        }
+    </script>
+</body>
+</html>
